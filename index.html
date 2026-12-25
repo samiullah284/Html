@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NEXORA — a modern productivity dashboard demo.">
+  <title>NEXORA | Productivity Dashboard</title>
+  <style>
+    :root {
+      --bg: #08111f; --panel: #101d30; --panel2: #14243a;
+      --text: #edf5ff; --muted: #91a4bd; --blue: #55a7ff;
+      --cyan: #63e3dc; --line: rgba(255,255,255,.09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(circle at 80% 0%, #163b60 0, transparent 34%), var(--bg);
+      font-family: Inter, system-ui, Arial, sans-serif;
+    }
+    button, input { font: inherit; }
+    .layout { display: grid; grid-template-columns: 245px 1fr; min-height: 100vh; }
+    aside { padding: 28px 18px; border-right: 1px solid var(--line); background: rgba(7,16,29,.7); }
+    .brand { font-size: 25px; font-weight: 900; letter-spacing: 3px; }
+    .brand span { color: var(--cyan); }
+    .tagline { color: var(--muted); font-size: 12px; margin: 5px 0 35px; }
+    .nav-label { color: #60748f; font-size: 10px; letter-spacing: 2px; margin: 22px 10px 10px; }
+    .nav button {
+      display: block; width: 100%; text-align: left; padding: 12px 13px;
+      border: 0; border-radius: 10px; color: var(--muted); background: transparent;
+      cursor: pointer; margin: 4px 0; transition: .2s;
+    }
+    .nav button:hover, .nav button.active { color: white; background: #1b3552; }
+    main { padding: 34px clamp(18px, 4vw, 55px); max-width: 1450px; width: 100%; margin: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 35px; }
+    .eyebrow { color: var(--cyan); font-size: 11px; letter-spacing: 2px; font-weight: 700; }
+    h1 { margin: 8px 0; font-size: clamp(27px, 4vw, 40px); }
+    .sub { color: var(--muted); margin: 0; }
+    .date { color: var(--muted); font-size: 13px; }
+    .welcome {
+      padding: 27px; border: 1px solid #2d5576; border-radius: 18px;
+      background: linear-gradient(115deg, rgba(35,100,151,.38), rgba(20,39,62,.8));
+      margin-bottom: 22px; position: relative; overflow: hidden;
+    }
+    .welcome:after { content: "✦"; position: absolute; right: 35px; top: 8px; font-size: 105px; color: rgba(99,227,220,.12); }
+    .welcome h2 { margin: 0 0 8px; font-size: 23px; }
+    .welcome p { margin: 0; color: #b5c8dc; max-width: 550px; line-height: 1.6; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0; }
+    .card { background: rgba(16,29,48,.92); border: 1px solid var(--line); border-radius: 15px; padding: 20px; }
+    .stat-name { color: var(--muted); font-size: 13px; }
+    .stat-value { font-size: 30px; font-weight: 800; margin-top: 8px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 30px 0 14px; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 18px; }
+    .primary {
+      border: 0; border-radius: 9px; padding: 10px 15px; color: #071522;
+      background: var(--cyan); font-weight: 800; cursor: pointer;
+    }
+    .primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .task-list { display: grid; gap: 10px; }
+    .task { display: flex; align-items: center; gap: 12px; }
+    .task input { accent-color: var(--cyan); width: 17px; height: 17px; }
+    .task-title { flex: 1; }
+    .task.done .task-title { text-decoration: line-through; color: #70849d; }
+    .pill { color: var(--cyan); background: rgba(99,227,220,.1); border-radius: 30px; padding: 5px 9px; font-size: 11px; }
+    .empty { color: var(--muted); text-align: center; padding: 24px; }
+    .footer { color: #62758e; text-align: center; font-size: 12px; padding: 35px 0 10px; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { padding: 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .tagline, .nav-label { display: none; }
+      .nav { display: flex; gap: 5px; overflow-x: auto; margin-top: 12px; }
+      .nav button { white-space: nowrap; width: auto; padding: 9px 12px; }
+      main { padding-top: 24px; }
+    }
+    @media (max-width: 480px) { .stats { grid-template-columns: 1fr; } .date { display: none; } }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">NEXORA<span>.</span></div>
+    <div class="tagline">THINK CLEAR. BUILD BIG.</div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="active" data-view="Overview">⌂ &nbsp; Overview</button>
+      <button data-view="My Tasks">▤ &nbsp; My Tasks</button>
+      <button data-view="Focus">◉ &nbsp; Focus</button>
+    </nav>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">YOUR PERSONAL WORKSPACE</div><h1 id="pageTitle">Overview</h1><p class="sub">Make today count, one task at a time.</p></div>
+      <div class="date" id="today"></div>
+    </header>
+    <section class="welcome">
+      <h2>Welcome to your next chapter.</h2>
+      <p>Plan your work, keep your priorities visible, and turn small steps into meaningful progress.</p>
+    </section>
+    <section class="stats" aria-label="Task statistics">
+      <div class="card"><div class="stat-name">TOTAL TASKS</div><div class="stat-value" id="total">0</div></div>
+      <div class="card"><div class="stat-name">COMPLETED</div><div class="stat-value" id="completed">0</div></div>
+      <div class="card"><div class="stat-name">REMAINING</div><div class="stat-value" id="remaining">0</div></div>
+    </section>
+    <div class="section-head">
+      <h2 id="listHeading">Your tasks</h2>
+      <button class="primary" id="addTask">＋ Add task</button>
+    </div>
+    <section class="card task-list" id="taskList" aria-live="polite"></section>
+    <div class="footer">NEXORA DASHBOARD · FRONT-END DEMO · BUILT WITH HTML, CSS & JAVASCRIPT</div>
+  </main>
+</div>
+<script>
+  const tasks = [
+    { id: 1, title: "Complete HTML practice", done: false },
+    { id: 2, title: "Review Python fundamentals", done: true },
+    { id: 3, title: "Build a new project", done: false }
+  ];
+  const $ = (id) => document.getElementById(id);
+
+  function render() {
+    $("total").textContent = tasks.length;
+    $("completed").textContent = tasks.filter(t => t.done).length;
+    $("remaining").textContent = tasks.filter(t => !t.done).length;
+    const list = $("taskList");
+    list.innerHTML = "";
+    if (!tasks.length) {
+      list.innerHTML = '<div class="empty">No tasks yet. Add your first task!</div>';
+      return;
+    }
+    tasks.forEach(task => {
+      const row = document.createElement("label");
+      row.className = "task card" + (task.done ? " done" : "");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = task.done;
+      checkbox.setAttribute("aria-label", "Complete " + task.title);
+      checkbox.addEventListener("change", () => { task.done = checkbox.checked; render(); });
+      const title = document.createElement("span");
+      title.className = "task-title";
+      title.textContent = task.title;
+      const status = document.createElement("span");
+      status.className = "pill";
+      status.textContent = task.done ? "DONE" : "IN PROGRESS";
+      row.append(checkbox, title, status);
+      list.append(row);
+    });
+  }
+
+  $("addTask").addEventListener("click", () => {
+    const title = prompt("Enter a task name:");
+    if (title && title.trim()) {
+      tasks.push({ id: Date.now(), title: title.trim(), done: false });
+      render();
+    }
+  });
+  document.querySelectorAll(".nav button").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      button.classList.add("active");
+      $("pageTitle").textContent = button.dataset.view;
+      $("listHeading").textContent = button.dataset.view === "Focus" ? "Keep your focus" : "Your tasks";
+    });
+  });
+  $("today").textContent = new Intl.DateTimeFormat("en", {
+    weekday: "short", day: "numeric", month: "short", year: "numeric"
+  }).format(new Date());
+  render();
+</script>
+</body>
+</html>
